@@ -61,6 +61,7 @@
       <div class="ni" data-v="gas" onclick="App.go('gas')"><span class="ic">€</span><span class="nt">Dineros</span></div>
       <div class="ni" data-v="cli" onclick="App.go('cli')"><span class="ic">◍</span><span class="nt">Clientes</span></div>
       <div class="ni" data-v="fac" onclick="App.go('fac')"><span class="ic">⎙</span><span class="nt">Facturas</span></div>
+      <div class="ni" data-v="bud" onclick="App.go('bud')"><span class="ic">▤</span><span class="nt">Presupuestos</span></div>
       <div class="sep"></div>
       <div class="ni" data-v="cfg" onclick="App.go('cfg')"><span class="ic">⚙&#xFE0E;</span><span class="nt">Configuración</span></div>
       <div class="ni" data-v="guide" onclick="App.go('guide')"><span class="ic">?</span><span class="nt">Guía</span></div>
@@ -138,7 +139,14 @@
         <button class="bt" onclick="App.importOldInvoicesClick()">Importar facturas antiguas</button>
       </div>
       <div id="facC"></div>
-      <div class="dst" id="budTitle" style="margin-top:2rem">Presupuestos</div>
+    </div>
+
+    <!-- ── Vista: Presupuestos (sección propia, debajo de Facturas en el menú) ── -->
+    <div id="vBud" class="vw">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <h1 class="pt" style="margin:0">Presupuestos</h1>
+        <button class="bt bt-p" onclick="App.budModal()">+ Nuevo presupuesto</button>
+      </div>
       <div id="budC"></div>
     </div>
 

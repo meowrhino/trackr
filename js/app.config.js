@@ -371,11 +371,12 @@ Object.assign(App, {
     return (D.fs() || []).filter(r => r.proyectoId === pid && r.tipoRegistro === 'alta').pop() || null;
   },
 
-  /* ── Presupuestos guardados (debajo de las facturas) ── */
+  /* ── Presupuestos guardados (vista propia: App.go('bud')) ── */
   rBud() {
     const n = x => parseInt(String(x).replace(/\D/g, ''), 10) || 0; /* 'P3' y los antiguos 11 */
     const bs = [...D.buds()].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || n(b.num) - n(a.num));
-    document.getElementById('budC').innerHTML = bs.length
+    const el = document.getElementById('budC'); if (!el) return;
+    el.innerHTML = bs.length
       ? `<div class="cl-list">${bs.map(b => {
           const cl = D.cl(b.clienteId);
           const first = D.p(b.lineas[0]?.pid);
@@ -412,7 +413,6 @@ Object.assign(App, {
   },
 
   rFac() {
-    this.rBud();
     const ps = D.ps().filter(p => p.facturacion?.facturaNum)
       .sort((a, b) => (b.facturacion.facturaFecha || '').localeCompare(a.facturacion.facturaFecha || '') || b.facturacion.facturaNum - a.facturacion.facturaNum);
     const dup = D.facturasRepetidas();

@@ -5,6 +5,13 @@ Convención de hashes: `frontend@xxxxxxx` / `backend@xxxxxxx`.
 
 ---
 
+## 2026-11-22 — Presupuestos, sección propia
+
+### 🔧 Cambiado
+- **Presupuestos tiene su sitio en el menú**, justo debajo de Facturas, con su botón «+ Nuevo presupuesto». Antes era una lista al final de la vista de Facturas, mezclada con lo fiscal. Facturas queda solo con las facturas. La guía, en los tres idiomas, dice dónde están ahora. _frontend_
+
+---
+
 ## 2026-11-20 — Revisión general: lo que se escapó, y estadísticas desmarcadas
 
 ### 🔒 Seguridad

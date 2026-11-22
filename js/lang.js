@@ -664,6 +664,7 @@ const LANGS = {
     'bud.noClient': 'Primero crea un cliente.',
     'bud.none': 'Marca al menos un proyecto',
     'bud.list': 'Presupuestos',
+    'bud.new': '+ Nuevo presupuesto',
     'bud.listNone': 'Aún no hay presupuestos. Se crean desde un cliente (📋) o desde la ficha de un proyecto.',
     'bud.st.enviado': 'Enviado',
     'bud.st.aceptado': 'Aceptado',
@@ -836,7 +837,7 @@ const LANGS = {
     'guide.billing.payments.title': 'Cobros parciales',
     'guide.billing.payments.body': '<p>Cada proyecto puede tener <strong>múltiples cobros</strong>. No hace falta que el cliente pague todo de una vez.</p><ul><li>En el detalle del proyecto verás la sección <strong>Cobros</strong> con una barra de progreso.</li><li>Pulsa <strong>"Registrar cobro"</strong> para añadir un pago parcial con fecha y cantidad.</li><li>O usa <strong>"Marcar pagado"</strong> (en la tarjeta del dashboard y en el detalle) para registrar el pendiente al total con fecha de hoy en un solo clic.</li><li>Cuando la suma de cobros alcanza el total de la factura, el proyecto se marca como <strong>pagado</strong> automáticamente.</li><li>En el dashboard verás el flag <strong>"parcial"</strong> en proyectos con cobros pero no totalmente pagados.</li></ul><div class="guide-tip">Los cobros parciales aparecen en Dineros y en el Calendario en su fecha real. Los impuestos trimestrales no dependen de los cobros: van por la fecha de la factura (criterio de devengo).</div>',
     'guide.billing.quotes.title': 'Presupuestos',
-    'guide.billing.quotes.body': '<p>Desde un cliente (icono 📋) o desde la ficha de un proyecto, pulsa <strong>Presupuesto</strong>: cada proyecto marcado del cliente es una línea (concepto e importe editables) y hay una descripción libre para plazos y condiciones. Se descarga un PDF con el mismo diseño que la factura, con su propia serie (<strong>P1/26, P2/26…</strong>, vuelve a P1 cada enero), la fecha de validez (30 días por defecto) y sin tu cuenta bancaria: <strong>no es una factura</strong> y no sale en los libros.</p><p>Los presupuestos quedan guardados en <strong>Facturas → Presupuestos</strong>, con estado <strong>enviado / aceptado / rechazado</strong>. Desde ahí puedes editarlo (también añadir o quitar proyectos), volver a bajar el PDF (mismo número y fecha) y marcarlo aceptado: los proyectos que estaban en Potencial pasan a Activo.</p>',
+    'guide.billing.quotes.body': '<p>Desde un cliente (icono 📋) o desde la ficha de un proyecto, pulsa <strong>Presupuesto</strong>: cada proyecto marcado del cliente es una línea (concepto e importe editables) y hay una descripción libre para plazos y condiciones. Se descarga un PDF con el mismo diseño que la factura, con su propia serie (<strong>P1/26, P2/26…</strong>, vuelve a P1 cada enero), la fecha de validez (30 días por defecto) y sin tu cuenta bancaria: <strong>no es una factura</strong> y no sale en los libros.</p><p>Los presupuestos quedan guardados en <strong>Presupuestos</strong> (en el menú, debajo de Facturas), con estado <strong>enviado / aceptado / rechazado</strong>. Desde ahí puedes editarlo (también añadir o quitar proyectos), volver a bajar el PDF (mismo número y fecha) y marcarlo aceptado: los proyectos que estaban en Potencial pasan a Activo.</p>',
     'guide.billing.due.title': 'Vencimiento y recordatorios',
     'guide.billing.due.body': '<p>En Configuración eliges los <strong>días para pagar una factura</strong> (30 por defecto). Al generar cada factura puedes cambiarlos solo para ella (se quedan guardados en la factura). Con eso cada factura tiene fecha de vencimiento: sale en el PDF, abajo con la forma de pago («Pagar antes del…»), y en la lista de Facturas, que marca en rojo las <strong>vencidas</strong> y cuántos días llevan. En Proyectos, la alerta de pendiente de pago también lo dice.</p><p>Para reclamar, el botón ✉ de una factura pendiente copia al portapapeles un recordatorio con número, importe y vencimiento, en el idioma de la factura, listo para pegar en un email.</p>',
 
@@ -1777,6 +1778,7 @@ const LANGS = {
     'bud.noClient': 'Create a client first.',
     'bud.none': 'Tick at least one project',
     'bud.list': 'Quotes',
+    'bud.new': '+ New quote',
     'bud.listNone': 'No quotes yet. Create one from a client (📋) or from a project page.',
     'bud.st.enviado': 'Sent',
     'bud.st.aceptado': 'Accepted',
@@ -1946,7 +1948,7 @@ const LANGS = {
     'guide.billing.payments.title': 'Partial payments',
     'guide.billing.payments.body': '<p>Each project can have <strong>multiple payments</strong>. Clients don\'t have to pay everything at once.</p><ul><li>In the project detail you\'ll see the <strong>Payments</strong> section with a progress bar.</li><li>Click <strong>"Add payment"</strong> to record a partial payment with date and amount.</li><li>Or use <strong>"Mark paid"</strong> (on the dashboard card and in the detail view) to register the remaining balance with today\'s date in one click.</li><li>When payments reach the invoice total, the project is marked as <strong>paid</strong> automatically.</li><li>The dashboard shows a <strong>"partial"</strong> flag for projects with some payments but not fully paid.</li></ul><div class="guide-tip">Partial payments appear in Money and Calendar on their actual date. Quarterly taxes don\'t depend on payments: they follow the invoice date (accrual).</div>',
     'guide.billing.quotes.title': 'Quotes',
-    'guide.billing.quotes.body': '<p>From a client (📋 icon) or from a project page, press <strong>Quote</strong>: each ticked project of the client is a line (concept and amount editable) and there is a free description for terms and deadlines. You get a PDF with the same design as the invoice, its own series (<strong>P1/26, P2/26…</strong>, back to P1 every January), a valid-until date (30 days by default) and no bank account: <strong>it is not an invoice</strong> and it does not go into the tax books.</p><p>Quotes are kept under <strong>Invoices → Quotes</strong>, with state <strong>sent / accepted / rejected</strong>. From there you can edit it (including adding or removing projects), download the PDF again (same number and date) and mark it accepted: projects that were Potential become Active.</p>',
+    'guide.billing.quotes.body': '<p>From a client (📋 icon) or from a project page, press <strong>Quote</strong>: each ticked project of the client is a line (concept and amount editable) and there is a free description for terms and deadlines. You get a PDF with the same design as the invoice, its own series (<strong>P1/26, P2/26…</strong>, back to P1 every January), a valid-until date (30 days by default) and no bank account: <strong>it is not an invoice</strong> and it does not go into the tax books.</p><p>Quotes are kept under <strong>Quotes</strong> (in the menu, below Invoices), with state <strong>sent / accepted / rejected</strong>. From there you can edit it (including adding or removing projects), download the PDF again (same number and date) and mark it accepted: projects that were Potential become Active.</p>',
     'guide.billing.due.title': 'Due dates and reminders',
     'guide.billing.due.body': '<p>In Settings you choose the <strong>days to pay an invoice</strong> (30 by default). When you create each invoice you can change them just for that one (they are saved with the invoice). With that, every invoice has a due date: it is printed at the bottom of the PDF with the payment method («Pay by…») and shown in the Invoices list, which marks <strong>overdue</strong> ones in red with the days elapsed. In Projects, the pending-payment alert says it too.</p><p>To chase a payment, the ✉ button on a pending invoice copies a reminder to the clipboard with number, amount and due date, in the invoice language, ready to paste into an email.</p>',
 
@@ -2882,6 +2884,7 @@ const LANGS = {
     'bud.noClient': 'Primer crea un client.',
     'bud.none': 'Marca almenys un projecte',
     'bud.list': 'Pressupostos',
+    'bud.new': '+ Nou pressupost',
     'bud.listNone': 'Encara no hi ha pressupostos. Es creen des d\'un client (📋) o des de la fitxa d\'un projecte.',
     'bud.st.enviado': 'Enviat',
     'bud.st.aceptado': 'Acceptat',
@@ -3051,7 +3054,7 @@ const LANGS = {
     'guide.billing.payments.title': 'Cobraments parcials',
     'guide.billing.payments.body': '<p>Cada projecte pot tenir <strong>múltiples cobraments</strong>. No cal que el client pagui tot de cop.</p><ul><li>Al detall del projecte veuràs la secció <strong>Cobraments</strong> amb una barra de progrés.</li><li>Prem <strong>"Registrar cobrament"</strong> per afegir un pagament parcial amb data i quantitat.</li><li>O fes servir <strong>"Marcar pagat"</strong> (a la targeta del dashboard i al detall) per registrar el pendent al total amb data d\'avui en un sol clic.</li><li>Quan la suma arriba al total de la factura, el projecte es marca com a <strong>pagat</strong> automàticament.</li><li>Al dashboard veuràs el flag <strong>"parcial"</strong> en projectes amb cobraments però no totalment pagats.</li></ul><div class="guide-tip">Els cobraments parcials apareixen a Diners i al Calendari a la seva data real. Els impostos trimestrals no depenen dels cobraments: van per la data de la factura (criteri de meritació).</div>',
     'guide.billing.quotes.title': 'Pressupostos',
-    'guide.billing.quotes.body': '<p>Des d\'un client (icona 📋) o des de la fitxa d\'un projecte, prem <strong>Pressupost</strong>: cada projecte marcat del client és una línia (concepte i import editables) i hi ha una descripció lliure per a terminis i condicions. Es baixa un PDF amb el mateix disseny que la factura, amb sèrie pròpia (<strong>P1/26, P2/26…</strong>, torna a P1 cada gener), la data de validesa (30 dies per defecte) i sense el teu compte bancari: <strong>no és una factura</strong> i no surt als llibres.</p><p>Els pressupostos queden desats a <strong>Factures → Pressupostos</strong>, amb estat <strong>enviat / acceptat / rebutjat</strong>. Des d\'allà pots editar-lo (també afegir o treure projectes), tornar a baixar el PDF (mateix número i data) i marcar-lo acceptat: els projectes que eren Potencials passen a Actius.</p>',
+    'guide.billing.quotes.body': '<p>Des d\'un client (icona 📋) o des de la fitxa d\'un projecte, prem <strong>Pressupost</strong>: cada projecte marcat del client és una línia (concepte i import editables) i hi ha una descripció lliure per a terminis i condicions. Es baixa un PDF amb el mateix disseny que la factura, amb sèrie pròpia (<strong>P1/26, P2/26…</strong>, torna a P1 cada gener), la data de validesa (30 dies per defecte) i sense el teu compte bancari: <strong>no és una factura</strong> i no surt als llibres.</p><p>Els pressupostos queden desats a <strong>Pressupostos</strong> (al menú, sota Factures), amb estat <strong>enviat / acceptat / rebutjat</strong>. Des d\'allà pots editar-lo (també afegir o treure projectes), tornar a baixar el PDF (mateix número i data) i marcar-lo acceptat: els projectes que eren Potencials passen a Actius.</p>',
     'guide.billing.due.title': 'Venciment i recordatoris',
     'guide.billing.due.body': '<p>A Configuració tries els <strong>dies per pagar una factura</strong> (30 per defecte). En generar cada factura els pots canviar només per a ella (queden desats a la factura). Amb això cada factura té data de venciment: surt al PDF, a baix amb la forma de pagament («Pagar abans del…»), i a la llista de Factures, que marca en vermell les <strong>vençudes</strong> i quants dies porten. A Projectes, l\'alerta de pendent de cobrament també ho diu.</p><p>Per reclamar, el botó ✉ d\'una factura pendent copia al porta-retalls un recordatori amb número, import i venciment, en l\'idioma de la factura, a punt per enganxar en un correu.</p>',
 
@@ -3440,7 +3443,7 @@ function setLang(code) {
 function _updateNav() {
   const map = {
     info: 'nav.info', dash: 'nav.projects', cal: 'nav.calendar',
-    gas: 'nav.expenses', cli: 'nav.clients', fac: 'nav.invoices', jrn: 'nav.journey', cfg: 'nav.config', guide: 'nav.guide'
+    gas: 'nav.expenses', cli: 'nav.clients', fac: 'nav.invoices', bud: 'bud.list', jrn: 'nav.journey', cfg: 'nav.config', guide: 'nav.guide'
   };
   document.querySelectorAll('.ni[data-v]').forEach(el => {
     const v = el.dataset.v;
@@ -3483,8 +3486,10 @@ function _updateNav() {
 
   const cfgTitle = document.querySelector('#vCfg .pt');
   if (cfgTitle) cfgTitle.textContent = t('nav.config');
-  const budTitle = document.getElementById('budTitle');
+  const budTitle = document.querySelector('#vBud .pt');
   if (budTitle) budTitle.textContent = t('bud.list');
+  const budBtn = document.querySelector('#vBud .bt-p');
+  if (budBtn) budBtn.textContent = t('bud.new');
 
   if (typeof App !== 'undefined' && App._renderSaved) App._renderSaved();
 }
