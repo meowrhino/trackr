@@ -264,10 +264,9 @@ const B={
    * Usado por Home y Dineros para no duplicar lógica.
    */
   /** Resumen de Dineros / Info para un periodo ('mes' | 'trim' | 'año'), por devengo como el 130.
-   *  Neto = base facturada − gastos sin el IVA que se recupera − IRPF retenido − pago del 130,
-   *  con pago 130 = máx(0, 20 % × (base − gastos deducibles) − retenido). El retenido también
-   *  resta: está en la base pero lo ingresa el cliente en Hacienda, no llega a tu cuenta.
-   *  shortcut: el 130 se calcula solo con el periodo (no acumula desde enero como el real). */
+   *  Neto = base facturada − gastos sin el IVA que se recupera − IRPF retenido − pago del 130.
+   *  El 130 acumula desde enero como el real (F.pago130). El retenido también resta: está en
+   *  la base pero lo ingresa el cliente en Hacienda, no llega a tu cuenta. */
   financialSummary(type, y, m) {
     const d = F.periodo(type, y, m);
     const facturado = d.ingresos;
@@ -289,12 +288,10 @@ const B={
     d.deds.forEach(x => { if (x.cantidad > 0) gastoSegs.push({ nombre: DEDUCIBLE_CAT[x.categoria] || x.categoria || 'Otro', total: x.cantidad, color: colorHex('Salmon') }); });
     const gastosTotal = roundMoney(gastoSegs.reduce((s, seg) => s + seg.total, 0));
 
-    const rendimiento = roundMoney(facturado - d.gastos);
-    const irpf20 = roundMoney(rendimiento * 0.2);
     const retenciones = roundMoney(d.retenciones);
-    const pago130 = Math.max(0, roundMoney(irpf20 - retenciones));
+    const { pago: pago130, c: c130 } = F.pago130(type, y, m);
     const neto = roundMoney(facturado - gastosTotal - retenciones - pago130);
 
-    return { facturado, gastosTotal, retenciones, rendimiento, irpf20, pago130, neto, incomeSegs, gastoSegs };
+    return { type, q: Math.floor(m / 3) + 1, facturado, gastosTotal, retenciones, pago130, c130, neto, incomeSegs, gastoSegs };
   }
 };

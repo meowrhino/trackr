@@ -47,11 +47,16 @@ Object.assign(App, {
   _finRows(s) {
     const maxBar = Math.max(s.facturado, s.gastosTotal, 1);
     const w = v => (Math.max(0, v) / maxBar * 100).toFixed(1);
+    /* Resta en gris; negativo (un mes que rebaja el 130) sale como «+» */
     const grey = (label, v, tip) => `<div class="fin-row"${tip ? ` title="${esc(tip)}"` : ''}>`
       + `<span class="fin-label">${label}</span>`
       + `<div class="fin-bar"><div class="pbar"><div class="pbar-fill" style="width:${w(v)}%;background:var(--t3);opacity:.5"></div></div></div>`
-      + `<span class="fin-value" style="color:var(--t3)">-${fmtMoney(v)}</span></div>`;
-    const tip130 = t('din.irpf130Tip', fmtMoney(s.rendimiento), fmtMoney(s.irpf20), fmtMoney(s.retenciones));
+      + `<span class="fin-value" style="color:var(--t3)">${v < 0 ? '+' : '-'}${fmtMoney(Math.abs(v))}</span></div>`;
+    const c = s.c130;
+    const tip130 = s.type === 'año' ? t('din.p130Year')
+      : s.type === 'mes' ? t('din.p130Month', s.q)
+      : t('din.p130Trim', s.q, fmtMoney(c.c03), fmtMoney(c.c04), fmtMoney(c.c05), fmtMoney(c.c06))
+        + (c.c13 > 0 ? ` − ${fmtMoney(c.c13)} ${t('din.p130Minor')}` : '') + ` ${t('din.p130Zero')}`;
     return `<div class="fin-row" title="${esc(t('din.invoicedTip'))}">`
       +   `<span class="fin-label">${t('din.invoiced')}</span>`
       +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${w(s.facturado)}%">${this._buildBarSegments(s.incomeSegs, s.facturado)}</div></div></div>`

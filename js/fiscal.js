@@ -202,6 +202,32 @@ const F = {
     return out;
   },
 
+  /** 130 pagado en el año y hasta el final del mes mFin (0-11), acumulado desde enero como el
+   *  real: trimestres cerrados con sus casillas y el trimestre en curso como si cerrase en mFin.
+   *  Devuelve { total, c } con c = casillas del último trimestre contado. */
+  acum130(y, mFin) {
+    if (mFin < 0) return { total: 0, c: null };
+    const q = Math.floor(mFin / 3), qData = [];
+    for (let i = 0; i < q; i++) qData.push(this.quarter(y, i));
+    const parcial = { ingresos: 0, gastos: 0, retenciones: 0 };
+    for (let k = q * 3; k <= mFin; k++) {
+      const d = this.periodo('mes', y, k);
+      parcial.ingresos += d.ingresos; parcial.gastos += d.gastos; parcial.retenciones += d.retenciones;
+    }
+    qData.push(parcial);
+    const r = this.calc130Year(y, q, qData);
+    return { total: roundMoney(r.reduce((s, c) => s + Math.max(0, c.c19), 0)), c: r[q] };
+  },
+
+  /** Parte del 130 que corresponde a un periodo ('mes' | 'trim' | 'año'): lo acumulado al final
+   *  menos lo acumulado justo antes. Trimestre = el 130 real de ese trimestre; los meses suman
+   *  su trimestre y los trimestres el año (un mes puede salir negativo: rebaja el pago). */
+  pago130(type, y, m) {
+    const [ini, fin] = type === 'mes' ? [m, m] : type === 'trim' ? [Math.floor(m / 3) * 3, Math.floor(m / 3) * 3 + 2] : [0, 11];
+    const end = this.acum130(y, fin);
+    return { pago: roundMoney(end.total - this.acum130(y, ini - 1).total), c: end.c };
+  },
+
   /**
    * Modelo 303 de (y, q) con arrastre de saldo a compensar (casillas 110/78/87)
    * desde el primer dato registrado + saldo inicial configurable.
