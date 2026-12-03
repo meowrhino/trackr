@@ -75,6 +75,9 @@ const App = {
       if (ni && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ni.click(); }
     });
 
+    /* Atrás/adelante: ir a la sección de esa dirección (un enlace «#» suelto no es ninguna: se ignora) */
+    window.addEventListener('popstate', () => { this._navReplace = true; this._route(); this._navReplace = false; });
+
     this.enter();
     this._maybeWelcome();
     if (typeof Acc !== 'undefined') { Acc.detectLocked(); if (this.refreshAccountNav) this.refreshAccountNav(); }
@@ -162,7 +165,44 @@ const App = {
     el.style.top = (((mins - startHour * 60 + 24 * 60) % (24 * 60)) / 60 * slotH) + 'px';
   },
 
-  enter() { this.go('info'); },
+  enter() {
+    /* La primera dirección sustituye a la de entrada (sin #): así «atrás» desde aquí sale de la app */
+    this._navReplace = true;
+    if (!this._route()) this.go('info');
+    this._navReplace = false;
+  },
+
+  /* ── Direcciones por sección (#dineros/fiscal, #proyecto/<id>…): recargar te deja donde
+     estabas, atrás/adelante del navegador funcionan y se puede guardar o abrir en otra pestaña ── */
+  ROUTES: { info: 'info', dash: 'proyectos', cal: 'calendario', gas: 'dineros', cli: 'clientes', fac: 'facturas', bud: 'presupuestos', cfg: 'configuracion', guide: 'guia', det: 'proyecto' },
+  DIN_TABS: { ing: 'ingresos', gas: 'gastos', fis: 'fiscal' },
+  _hashFor(v) {
+    if (v === 'det') return this.cp ? '#proyecto/' + encodeURIComponent(this.cp) : '#proyectos';
+    if (v === 'gas') return '#dineros/' + this.DIN_TABS[this.dinTab()];
+    return this.ROUTES[v] ? '#' + this.ROUTES[v] : '';
+  },
+  /** '#dineros/fiscal' → { v: 'gas', tab: 'fis' }; null si no es una dirección de la app */
+  _parseHash(h) {
+    const [slug, arg] = String(h || '').replace(/^#\/?/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return ''; } });
+    const v = Object.keys(this.ROUTES).find(k => this.ROUTES[k] === slug);
+    if (!v) return null;
+    if (v === 'det') return /^[A-Za-z0-9_-]+$/.test(arg || '') ? { v, d: arg } : { v: 'dash' };
+    if (v === 'gas') return { v, tab: Object.keys(this.DIN_TABS).find(k => this.DIN_TABS[k] === arg) };
+    return { v };
+  },
+  /** Va a la sección de la dirección actual; false si no hay ninguna válida */
+  _route() {
+    const r = this._parseHash(location.hash);
+    if (!r) return false;
+    if (r.tab) this._dt = r.tab;
+    this.go(r.v, r.d);
+    return true;
+  },
+  _syncHash(v) {
+    const h = this._hashFor(v);
+    if (!h || location.hash === h) return;
+    try { history[this._navReplace ? 'replaceState' : 'pushState'](null, '', h); } catch (e) { /* file:// o sandbox: sin direcciones */ }
+  },
 
   /** Muestra modal de bienvenida solo en la primera visita (sin datos previos) */
   _maybeWelcome() {
@@ -228,6 +268,7 @@ const App = {
     else if (v === 'guide') this.rGuide();
     else if (v === 'det') this.rDet(d);
 
+    if (this.cv === v) this._syncHash(v);   /* si rDet redirigió a Proyectos, esa ya puso su dirección */
     if (viewEl) this._linkLabels(viewEl);
     this._exampleBanner();
     if (this.timerRender) this.timerRender();

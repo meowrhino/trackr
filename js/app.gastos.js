@@ -123,6 +123,7 @@ Object.assign(App, {
     this._dt = k;
     try { localStorage.setItem('trackr_din_tab', k); } catch (e) { /* sin storage: solo esta sesión */ }
     this.rGas();
+    this._syncHash('gas');
   },
 
   /* ── Helpers periodo ── */
