@@ -64,6 +64,13 @@
   .gas-actions{order:6;margin-left:auto}
   .din-fin-header{flex-wrap:wrap;gap:.5rem}
   .din-fin-nav{flex-wrap:wrap}
+  /* Resumen: etiqueta e importe arriba, la barra debajo a todo el ancho (en fila no cabía: barras de 2 cm) */
+  .fin-row{flex-wrap:wrap;row-gap:.3rem}
+  .fin-label{flex:1;min-width:0}
+  .fin-value{min-width:0}
+  .fin-bar{order:3;flex-basis:100%}
+  .fin-total .fin-bar{display:none}
+  .fin-hint{text-align:left;margin-top:-.2rem}
   .din-gastos-header{flex-wrap:wrap;gap:.5rem}
   .din-ded-item{flex-wrap:wrap;gap:.25rem}
   .din-ded-desc{min-width:0}
