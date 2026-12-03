@@ -37,6 +37,12 @@ Object.assign(App, {
     return fallback;
   },
 
+  /** «base + IVA» bajo el total de un gasto; nada si no hay IVA (o es un gasto antiguo sin base) */
+  _gasBaseIva(entries) {
+    const base = entries.reduce((s, e) => s + (e.base || 0), 0), iva = entries.reduce((s, e) => s + (e.iva || 0), 0);
+    return base > 0 && iva > 0 ? `<span class="gas-iva">${fmtMoney(base)} + ${fmtMoney(iva)} ${t('din.vatReturn')}</span>` : '';
+  },
+
   _renderDedList(deds) {
     if (!deds.length) return '';
     let html = `<div class="din-ded-list" style="margin-top:.5rem">`;
@@ -118,7 +124,7 @@ Object.assign(App, {
     const el = document.getElementById('dinFin');
     const type = this.dinPeriod, y = this.dinY, m = this.dinM;
 
-    const { bruto, ivaTotal, gastosTotal, neto, incomeSegs, gastoSegs } = B.financialSummary(type, y, m);
+    const { bruto, ivaTotal, gastosTotal, ivaDeducible, neto, incomeSegs, gastoSegs } = B.financialSummary(type, y, m);
     const maxBar = Math.max(bruto, gastosTotal, 1);
 
     const incSegsHtml = this._buildBarSegments(incomeSegs, bruto);
@@ -168,6 +174,12 @@ Object.assign(App, {
       +     `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${expBarWidth}%">${segsHtml}</div></div></div>`
       +     `<span class="fin-value" style="color:var(--warn)">${fmtMoney(gastosTotal)}</span>`
       +   `</div>`
+      /* IVA de gastos que vuelve por el 303: así Gastos − IVA = base, y el neto cuadra fila a fila */
+      + (ivaDeducible > 0 ? `<div class="fin-row">`
+      +     `<span class="fin-label">${t('din.vatReturn')}</span>`
+      +     `<div class="fin-bar"><div class="pbar"><div class="pbar-fill" style="width:${(ivaDeducible / maxBar * 100).toFixed(1)}%;background:var(--t3);opacity:.5"></div></div></div>`
+      +     `<span class="fin-value" style="color:var(--t3)">+${fmtMoney(ivaDeducible)}</span>`
+      +   `</div>` : '')
       +   `<div class="fin-sep"></div>`
       +   `<div class="fin-row fin-total">`
       +     `<span class="fin-label">${t('din.net')}</span>`
@@ -271,7 +283,7 @@ Object.assign(App, {
           const e0 = entries[0];
           html += `<div class="gas-card" style="border-left:3px solid ${gHex}"><div class="gas-header">`
             + `<span class="gas-name">${esc(g.nombre)}</span>${badges}`
-            + `<span class="gas-total m">${fmtMoney(e0 ? gastoCoste(e0) : 0)}</span>`
+            + `<span class="gas-total m">${fmtMoney(e0 ? gastoCoste(e0) : 0)}</span>${this._gasBaseIva(entries)}`
             + (e0?.irpf > 0 ? `<span class="gas-irpf" title="${t('gas.irpfTip', fmtMoney(e0.irpf), fmtMoney(e0.total || 0))}">IRPF ${fmtMoney(e0.irpf)}</span>` : '')
             + `<span class="gas-date-info">${fmtDate(e0.fecha)}</span>`
             + `<div class="gas-actions"><button class="cl-btn" onclick="App.gModal('${g.id}')" title="${t('btn.edit')}">&#9998;</button><button class="cl-btn cl-btn-del" onclick="App.delG('${g.id}')" title="${t('btn.delete')}">&times;</button></div>`
@@ -291,13 +303,13 @@ Object.assign(App, {
             : '';
           html += `<div class="${cardCls}" style="border-left:3px solid ${gHex}"><div class="gas-header gas-expandable" onclick="this.classList.toggle('expanded');this.nextElementSibling.classList.toggle('open')">`
             + `<span class="gas-chevron">&#9656;</span><span class="gas-name">${esc(g.nombre)}${pendBadge}</span>${badges}`
-            + `<span class="gas-total m">${fmtMoney(total)}</span><span class="gas-count">${count} ${t('gas.entries')}</span>`
+            + `<span class="gas-total m">${fmtMoney(total)}</span>${this._gasBaseIva(entries)}<span class="gas-count">${count} ${t('gas.entries')}</span>`
             + `<div class="gas-actions">${quickBtn}<button class="cl-btn" onclick="event.stopPropagation();App.gModal('${g.id}')" title="${t('btn.edit')}">&#9998;</button><button class="cl-btn cl-btn-del" onclick="event.stopPropagation();App.delG('${g.id}')" title="${t('btn.delete')}">&times;</button></div>`
             + `</div><div class="gas-body">`;
           if (entries.length) {
             entries.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).forEach(e => {
               const irpfBadge = e.irpf > 0 ? `<span class="gas-irpf" title="${t('gas.irpfTip', fmtMoney(e.irpf), fmtMoney(e.total || 0))}">IRPF ${fmtMoney(e.irpf)}</span>` : '';
-              html += `<div class="gas-entry"><span class="gas-e-date">${fmtDate(e.fecha)}</span><span class="gas-e-amount m">${fmtMoney(gastoCoste(e))}</span>${irpfBadge}<span class="gas-e-nota">${esc(e.nota || '')}</span><button class="gas-e-edit" onclick="App.geModal('${g.id}','${e.id}')" title="${t('btn.edit')}">&#9998;</button><button class="gas-e-del" onclick="App.delGE('${g.id}','${e.id}')" title="${t('btn.delete')}">&times;</button></div>`;
+              html += `<div class="gas-entry"><span class="gas-e-date">${fmtDate(e.fecha)}</span><span class="gas-e-amount m">${fmtMoney(gastoCoste(e))}</span>${this._gasBaseIva([e])}${irpfBadge}<span class="gas-e-nota">${esc(e.nota || '')}</span><button class="gas-e-edit" onclick="App.geModal('${g.id}','${e.id}')" title="${t('btn.edit')}">&#9998;</button><button class="gas-e-del" onclick="App.delGE('${g.id}','${e.id}')" title="${t('btn.delete')}">&times;</button></div>`;
             });
           }
           html += `<button class="bt bt-add" style="margin-top:.5rem" onclick="App.geModal('${g.id}')">${t('btn.addEntry')}</button></div></div>`;

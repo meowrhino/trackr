@@ -5,6 +5,13 @@ Convención de hashes: `frontend@xxxxxxx` / `backend@xxxxxxx`.
 
 ---
 
+## 2026-12-03 — Gastos: base e IVA a la vista
+
+### ✨ Nuevo
+- **Gastos desglosados en base + IVA.** En el resumen de Dineros, bajo «Gastos» sale «IVA +x»: el IVA deducible que vuelve por el 303 (proveedor español y gasto desgravable), así el neto cuadra fila a fila. En la lista de gastos, cada gasto y cada entrada muestran «base + IVA» junto al total (solo si llevan IVA). _frontend_
+
+---
+
 ## 2026-11-22 — Presupuestos, sección propia
 
 ### 🔧 Cambiado
