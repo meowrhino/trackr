@@ -86,7 +86,8 @@
 
 /* ── Resumen financiero (barras con label) ── */
 .fin-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem}
-.fin-label{font-size:.78rem;color:var(--t3);min-width:80px}
+.fin-label{font-size:.78rem;color:var(--t3);min-width:96px}
+.fin-hint{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--t3);text-align:right;margin:-.35rem 0 .6rem}
 .fin-bar{flex:1}
 .fin-value{font-family:'DM Mono',monospace;font-size:.82rem;min-width:90px;text-align:right}
 .fin-sep{border-top:1px solid var(--b1);margin:.6rem 0}

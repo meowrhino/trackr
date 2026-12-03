@@ -30,9 +30,12 @@ const F = {
    * Criterio de devengo: fecha de emisión de factura, bases sin IVA.
    * Las "deducciones" (cuota autónomos, etc.) cuentan como gasto.
    */
-  quarter(y, q) {
-    const m = q * 3;
-    const ivaRep = {}, ivaSop = {};
+  quarter(y, q) { return this.periodo('trim', y, q * 3); },
+
+  /** Lo mismo que quarter() para cualquier periodo de inPeriod ('mes' | 'trim' | 'año');
+   *  porProyecto: base devengada por proyecto (para las barras del resumen de Dineros). */
+  periodo(type, y, m) {
+    const ivaRep = {}, ivaSop = {}, porProyecto = {};
     let ingresos = 0, gastos = 0, retenciones = 0;
     /* Operaciones exteriores (según zonaFiscal de cliente/gasto):
        extUE/extNoUE = bases de servicios a clientes fuera de España sin IVA español
@@ -45,11 +48,12 @@ const F = {
       B.calc(p);
       const f = p.facturacion;
       p.horas.forEach(h => {
-        if (h.fecha && inPeriod(h.fecha, 'trim', y, m) && h.monto) ingresos += h.monto;
+        if (h.fecha && inPeriod(h.fecha, type, y, m) && h.monto) { ingresos += h.monto; porProyecto[p.id] = (porProyecto[p.id] || 0) + h.monto; }
       });
       /* Una factura anulada no cuenta: ni ingreso, ni IVA, ni retención. */
-      if (f.facturaFecha && inPeriod(f.facturaFecha, 'trim', y, m) && f.baseImponible && D.facturaVigente(p.id)) {
+      if (f.facturaFecha && inPeriod(f.facturaFecha, type, y, m) && f.baseImponible && D.facturaVigente(p.id)) {
         ingresos += f.baseImponible || 0;
+        porProyecto[p.id] = (porProyecto[p.id] || 0) + (f.baseImponible || 0);
         retenciones += f.importeIrpf || 0;
         const zona = (p.clienteId && D.cl(p.clienteId)?.zonaFiscal) || 'es';
         if (zona !== 'es' && !(f.importeIva > 0)) {
@@ -67,8 +71,9 @@ const F = {
       /* Rectificativas: cada una cuenta en el trimestre de SU fecha, con signo (±),
          por la misma vía que la factura original (IVA por tipo o exterior). */
       if (f.facturaFecha && D.facturaVigente(p.id)) (f.rectificativas || []).forEach(r => {
-        if (!r.fecha || !inPeriod(r.fecha, 'trim', y, m)) return;
+        if (!r.fecha || !inPeriod(r.fecha, type, y, m)) return;
         ingresos += r.base || 0;
+        porProyecto[p.id] = (porProyecto[p.id] || 0) + (r.base || 0);
         retenciones += r.importeIrpf || 0;
         const zona = (p.clienteId && D.cl(p.clienteId)?.zonaFiscal) || 'es';
         if (zona !== 'es' && !(f.importeIva > 0)) {
@@ -90,7 +95,7 @@ const F = {
       const zona = g.zonaFiscal || 'es';
       /* Una línea por tipo de IVA (ticket mixto → varias líneas de la misma entrada) */
       (g.entradas || []).forEach(e => {
-        if (!e.fecha || !inPeriod(e.fecha, 'trim', y, m)) return;
+        if (!e.fecha || !inPeriod(e.fecha, type, y, m)) return;
         gastoLineasIva(g, e).forEach(l => {
           const base = l.base || 0, iva = l.iva || 0;
           if (!(base > 0 || iva > 0)) return;
@@ -118,9 +123,9 @@ const F = {
         });
       });
     });
-    const deds = D.deds().filter(d => d.fecha && inPeriod(d.fecha, 'trim', y, m));
+    const deds = D.deds().filter(d => d.fecha && inPeriod(d.fecha, type, y, m));
     gastos += deds.reduce((s, d) => s + (d.cantidad || 0), 0);
-    return { ivaRep, ivaSop, ingresos, gastos, retenciones, deds, sinFecha, extUE, extNoUE, ispUE, ispNoUE };
+    return { ivaRep, ivaSop, ingresos, gastos, retenciones, deds, sinFecha, extUE, extNoUE, ispUE, ispNoUE, porProyecto };
   },
 
   /** Primer año con datos fiscales (para el arrastre de saldo IVA) */

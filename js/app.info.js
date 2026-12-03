@@ -101,8 +101,8 @@ Object.assign(App, {
     });
     D.gs().forEach(g => { (g.entradas || []).forEach(e => { if (e.fecha && e.fecha.startsWith(thisMonth)) gastosMes += gastoCoste(e); }); });
 
-    /* €/h real: el neto del mes de Dineros (cobrado sin su IVA, menos gastos sin el IVA que se recupera)
-       entre las horas del mes. Antes dividía lo cobrado con IVA y no restaba los gastos. */
+    /* €/h real: el neto del mes de Dineros (base facturada − gastos − IRPF retenido − 130)
+       entre las horas del mes. */
     const netoMes = B.financialSummary('mes', now.getFullYear(), now.getMonth()).neto;
     const statusEl = document.getElementById('infoStatus');
     const mainEl = document.getElementById('infoMain');
@@ -263,17 +263,8 @@ Object.assign(App, {
       : type === 'trim' ? `T${Math.floor(month / 3) + 1} ${year}`
       : `${year}`;
 
-    const { bruto: cobrado, ivaTotal, gastosTotal, neto, incomeSegs, gastoSegs } = B.financialSummary(type, year, month);
-    const isEmpty = cobrado === 0 && gastosTotal === 0;
-    if (isEmpty) { el.innerHTML = ''; return; }
-
-    const maxBar = Math.max(cobrado, gastosTotal, 1);
-
-    const incSegsHtml = this._buildBarSegments(incomeSegs, cobrado);
-    const incBarWidth = (cobrado / maxBar * 100).toFixed(1);
-
-    /* OKLAB blended color */
-    let incAmtColor = this._segsColor(incomeSegs);
+    const sum = B.financialSummary(type, year, month);
+    if (!sum.facturado && !sum.gastosTotal) { el.innerHTML = ''; return; }
 
     el.innerHTML =
       `<div class="info-fin">`
@@ -285,24 +276,7 @@ Object.assign(App, {
       +     `<button class="info-fin-tb${type === 'año' ? ' on' : ''}" onclick="App._infoType('año')">${t('info.year')}</button>`
       +   `</div>`
       + `</div>`
-      + `<div class="fin-row">`
-      +   `<span class="fin-label">${t('info.collected')}</span>`
-      +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${incBarWidth}%">${incSegsHtml}</div></div></div>`
-      +   `<span class="fin-value" style="color:${incAmtColor}">${fmtMoney(cobrado)}</span>`
-      + `</div>`
-      + (gastosTotal > 0
-        ? `<div class="fin-row">`
-          +   `<span class="fin-label">${t('info.expensesLabel')}</span>`
-          +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${(gastosTotal / maxBar * 100).toFixed(1)}%">${this._buildBarSegments(gastoSegs, gastosTotal)}</div></div></div>`
-          +   `<span class="fin-value" style="color:var(--warn)">${fmtMoney(gastosTotal)}</span>`
-          + `</div>`
-        : '')
-      + `<div class="fin-sep"></div>`
-      + `<div class="fin-row fin-total">`
-      +   `<span class="fin-label">${t('info.netLabel')}</span>`
-      +   `<div class="fin-bar"></div>`
-      +   `<span class="fin-value" style="color:${neto >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmtMoney(neto)}</span>`
-      + `</div>`
+      + this._finRows(sum)
       + `</div>`;
   },
 

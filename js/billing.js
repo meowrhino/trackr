@@ -263,62 +263,38 @@ const B={
    * Devuelve { bruto, ivaTotal, gastosTotal, neto, incomeSegs[], gastoSegs[] }
    * Usado por Home y Dineros para no duplicar lógica.
    */
+  /** Resumen de Dineros / Info para un periodo ('mes' | 'trim' | 'año'), por devengo como el 130.
+   *  Neto = base facturada − gastos sin el IVA que se recupera − IRPF retenido − pago del 130,
+   *  con pago 130 = máx(0, 20 % × (base − gastos deducibles) − retenido). El retenido también
+   *  resta: está en la base pero lo ingresa el cliente en Hacienda, no llega a tu cuenta.
+   *  shortcut: el 130 se calcula solo con el periodo (no acumula desde enero como el real). */
   financialSummary(type, y, m) {
-    let bruto = 0, ivaTotal = 0;
-    const projTotals = {};
+    const d = F.periodo(type, y, m);
+    const facturado = d.ingresos;
+    const incomeSegs = D.ps()
+      .filter(p => (d.porProyecto[p.id] || 0) > 0)
+      .map(p => ({ nombre: p.nombre, total: d.porProyecto[p.id], color: colorHex(p.color) }));
 
-    D.ps().forEach(p => {
-      this.calc(p);
-      const f = p.facturacion;
-      const hex = colorHex(p.color);
-      const key = p.id;
-      const touch = (fecha) => {
-        if (!projTotals[key]) projTotals[key] = { nombre: p.nombre, total: 0, color: hex, firstDate: fecha };
-        else if (fecha < projTotals[key].firstDate) projTotals[key].firstDate = fecha;
-      };
-      p.horas.forEach(h => {
-        if (h.fecha && inPeriod(h.fecha, type, y, m)) {
-          if (h.monto) {
-            bruto += h.monto;
-            touch(h.fecha);
-            projTotals[key].total += h.monto;
-          }
-        }
-      });
-      (f.cobros || []).forEach(c => {
-        if (c.fecha && inPeriod(c.fecha, type, y, m)) {
-          bruto += c.cantidad || 0;
-          touch(c.fecha);
-          projTotals[key].total += c.cantidad || 0;
-          const tf = f.totalConRect ?? f.totalFactura ?? 0;
-          const ratio = tf > 0 ? (c.cantidad / tf) : 0;
-          const ivaRect = (f.rectificativas || []).reduce((s, r) => s + (r.importeIva || 0), 0);
-          ivaTotal += ((f.importeIva || 0) + ivaRect) * ratio;
-        }
-      });
-    });
-
-    const incomeSegs = Object.values(projTotals).filter(s => s.total > 0);
-    incomeSegs.sort((a, b) => (a.firstDate || '').localeCompare(b.firstDate || ''));
-
+    /* Gastos: lo pagado menos el IVA que vuelve por el 303 (proveedor español y desgravable) */
     const gastoSegs = [];
-    let ivaDeducible = 0;
     D.gs().forEach(g => {
+      const recupera = g.desgravable && (g.zonaFiscal || 'es') === 'es';
       let tot = 0;
       (g.entradas || []).forEach(e => {
-        if (e.fecha && inPeriod(e.fecha, type, y, m)) {
-          tot += gastoCoste(e);
-          /* Proveedor español y gasto desgravable: ese IVA vuelve por el 303 */
-          if (g.desgravable && (g.zonaFiscal || 'es') === 'es') ivaDeducible += e.iva || 0;
-        }
+        if (e.fecha && inPeriod(e.fecha, type, y, m)) tot += gastoCoste(e) - (recupera ? e.iva || 0 : 0);
       });
       if (tot > 0) gastoSegs.push({ nombre: g.nombre, total: tot, color: colorHex(g.color || 'Salmon') });
     });
-    const gastosTotal = gastoSegs.reduce((s, seg) => s + seg.total, 0);
+    /* Deducciones sueltas (cuota de autónomos antigua, etc.): ya cuentan como gasto en el 130 */
+    d.deds.forEach(x => { if (x.cantidad > 0) gastoSegs.push({ nombre: DEDUCIBLE_CAT[x.categoria] || x.categoria || 'Otro', total: x.cantidad, color: colorHex('Salmon') }); });
+    const gastosTotal = roundMoney(gastoSegs.reduce((s, seg) => s + seg.total, 0));
 
-    /* Neto = lo cobrado sin el IVA que se paga, menos los gastos sin el IVA que se recupera */
-    const neto = bruto - ivaTotal - gastosTotal + ivaDeducible;
+    const rendimiento = roundMoney(facturado - d.gastos);
+    const irpf20 = roundMoney(rendimiento * 0.2);
+    const retenciones = roundMoney(d.retenciones);
+    const pago130 = Math.max(0, roundMoney(irpf20 - retenciones));
+    const neto = roundMoney(facturado - gastosTotal - retenciones - pago130);
 
-    return { bruto, ivaTotal, gastosTotal, ivaDeducible, neto, incomeSegs, gastoSegs };
+    return { facturado, gastosTotal, retenciones, rendimiento, irpf20, pago130, neto, incomeSegs, gastoSegs };
   }
 };

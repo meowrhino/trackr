@@ -43,6 +43,36 @@ Object.assign(App, {
     return base > 0 && iva > 0 ? `<span class="gas-iva">${fmtMoney(base)} + ${fmtMoney(iva)} ${t('din.vatReturn')}</span>` : '';
   },
 
+  /** Filas del resumen (Dineros e Info): facturado, gastos, retenido, 130 y neto */
+  _finRows(s) {
+    const maxBar = Math.max(s.facturado, s.gastosTotal, 1);
+    const w = v => (Math.max(0, v) / maxBar * 100).toFixed(1);
+    const grey = (label, v, tip) => `<div class="fin-row"${tip ? ` title="${esc(tip)}"` : ''}>`
+      + `<span class="fin-label">${label}</span>`
+      + `<div class="fin-bar"><div class="pbar"><div class="pbar-fill" style="width:${w(v)}%;background:var(--t3);opacity:.5"></div></div></div>`
+      + `<span class="fin-value" style="color:var(--t3)">-${fmtMoney(v)}</span></div>`;
+    const tip130 = t('din.irpf130Tip', fmtMoney(s.rendimiento), fmtMoney(s.irpf20), fmtMoney(s.retenciones));
+    return `<div class="fin-row" title="${esc(t('din.invoicedTip'))}">`
+      +   `<span class="fin-label">${t('din.invoiced')}</span>`
+      +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${w(s.facturado)}%">${this._buildBarSegments(s.incomeSegs, s.facturado)}</div></div></div>`
+      +   `<span class="fin-value" style="color:${this._segsColor(s.incomeSegs)}">${fmtMoney(s.facturado)}</span>`
+      + `</div>`
+      + `<div class="fin-row" title="${esc(t('din.expensesNoVatTip'))}">`
+      +   `<span class="fin-label">${t('din.expenses')}</span>`
+      +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${w(s.gastosTotal)}%">${this._buildBarSegments(s.gastoSegs, s.gastosTotal)}</div></div></div>`
+      +   `<span class="fin-value" style="color:var(--warn)">-${fmtMoney(s.gastosTotal)}</span>`
+      + `</div>`
+      + (s.retenciones > 0 ? grey(t('din.irpfWithheld'), s.retenciones, t('din.irpfWithheldTip')) : '')
+      + grey(t('din.irpf130'), s.pago130, tip130)
+      + `<div class="fin-hint">${tip130}</div>`
+      + `<div class="fin-sep"></div>`
+      + `<div class="fin-row fin-total">`
+      +   `<span class="fin-label">${t('din.net')}</span>`
+      +   `<div class="fin-bar"></div>`
+      +   `<span class="fin-value" style="color:${s.neto >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmtMoney(s.neto)}</span>`
+      + `</div>`;
+  },
+
   _renderDedList(deds) {
     if (!deds.length) return '';
     let html = `<div class="din-ded-list" style="margin-top:.5rem">`;
@@ -124,17 +154,7 @@ Object.assign(App, {
     const el = document.getElementById('dinFin');
     const type = this.dinPeriod, y = this.dinY, m = this.dinM;
 
-    const { bruto, ivaTotal, gastosTotal, ivaDeducible, neto, incomeSegs, gastoSegs } = B.financialSummary(type, y, m);
-    const maxBar = Math.max(bruto, gastosTotal, 1);
-
-    const incSegsHtml = this._buildBarSegments(incomeSegs, bruto);
-    const incBarWidth = (bruto / maxBar * 100).toFixed(1);
-
-    /* OKLAB blended color for income amount text */
-    let incAmtColor = this._segsColor(incomeSegs);
-
-    const segsHtml = this._buildBarSegments(gastoSegs, gastosTotal);
-    const expBarWidth = (gastosTotal / maxBar * 100).toFixed(1);
+    const sum = B.financialSummary(type, y, m);
 
     /* nav */
     let prevY = y, prevM = m, nextY = y, nextM = m;
@@ -158,34 +178,7 @@ Object.assign(App, {
       +     `<button class="bt bt-s" onclick="App._dinNext()" ${hasNext ? '' : 'disabled'}>&rarr;</button>`
       +   `</div>`
       + `</div>`
-      + `<div class="din-fin-body">`
-      +   `<div class="fin-row">`
-      +     `<span class="fin-label">${t('din.gross')}</span>`
-      +     `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${incBarWidth}%">${incSegsHtml}</div></div></div>`
-      +     `<span class="fin-value" style="color:${incAmtColor}">${fmtMoney(bruto)}</span>`
-      +   `</div>`
-      + (ivaTotal > 0 ? `<div class="fin-row">`
-      +     `<span class="fin-label">${t('din.vatReturn')}</span>`
-      +     `<div class="fin-bar"><div class="pbar"><div class="pbar-fill" style="width:${(ivaTotal / maxBar * 100).toFixed(1)}%;background:var(--t3);opacity:.5"></div></div></div>`
-      +     `<span class="fin-value" style="color:var(--t3)">-${fmtMoney(ivaTotal)}</span>`
-      +   `</div>` : '')
-      +   `<div class="fin-row">`
-      +     `<span class="fin-label">${t('din.expenses')}</span>`
-      +     `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${expBarWidth}%">${segsHtml}</div></div></div>`
-      +     `<span class="fin-value" style="color:var(--warn)">${fmtMoney(gastosTotal)}</span>`
-      +   `</div>`
-      /* IVA de gastos que vuelve por el 303: así Gastos − IVA = base, y el neto cuadra fila a fila */
-      + (ivaDeducible > 0 ? `<div class="fin-row">`
-      +     `<span class="fin-label">${t('din.vatReturn')}</span>`
-      +     `<div class="fin-bar"><div class="pbar"><div class="pbar-fill" style="width:${(ivaDeducible / maxBar * 100).toFixed(1)}%;background:var(--t3);opacity:.5"></div></div></div>`
-      +     `<span class="fin-value" style="color:var(--t3)">+${fmtMoney(ivaDeducible)}</span>`
-      +   `</div>` : '')
-      +   `<div class="fin-sep"></div>`
-      +   `<div class="fin-row fin-total">`
-      +     `<span class="fin-label">${t('din.net')}</span>`
-      +     `<div class="fin-bar"></div>`
-      +     `<span class="fin-value" style="color:${neto >= 0 ? 'var(--ok)' : 'var(--bad)'};">${fmtMoney(neto)}</span>`
-      +   `</div>`
+      + `<div class="din-fin-body">${this._finRows(sum)}`
       + `</div></div>`;
   },
 

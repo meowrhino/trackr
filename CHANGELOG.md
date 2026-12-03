@@ -5,10 +5,11 @@ Convención de hashes: `frontend@xxxxxxx` / `backend@xxxxxxx`.
 
 ---
 
-## 2026-12-03 — Gastos: base e IVA a la vista
+## 2026-12-03 — Gastos: base e IVA a la vista; neto después de IRPF
 
 ### ✨ Nuevo
-- **Gastos desglosados en base + IVA.** En el resumen de Dineros, bajo «Gastos» sale «IVA +x»: el IVA deducible que vuelve por el 303 (proveedor español y gasto desgravable), así el neto cuadra fila a fila. En la lista de gastos, cada gasto y cada entrada muestran «base + IVA» junto al total (solo si llevan IVA). _frontend_
+- **Neto nuevo en el resumen de Dineros y de Info**, por mes, trimestre y año: base facturada − gastos (sin el IVA que recuperas en el 303) − IRPF retenido − pago 130 (20 % del rendimiento − lo retenido; si sale negativo, 0). Es el dinero que te queda tras pagar 303 y 130. Ahora cuenta por **fecha de factura** (como el 130), no por fecha de cobro: «Cobrado» pasa a «Facturado». El 130 se calcula con el periodo solo; el trimestre puede diferir del 130 real, que acumula desde enero. El €/h real de Info usa este neto. Test: `test/neto-resumen.mjs`. _frontend_
+- **Gastos desglosados en base + IVA.** En la lista de gastos de Dineros, cada gasto y cada entrada muestran «base + IVA» junto al total (solo si llevan IVA). _frontend_
 
 ---
 
