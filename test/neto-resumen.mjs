@@ -70,4 +70,16 @@ const meses = [...Array(12).keys()].reduce((s, k) => s + p130('mes', k), 0);
 assert.equal(Math.round(meses * 100) / 100, 400, 'los meses suman el año');
 assert.equal(p130('trim', 3), F.calc130Year(2026, 1)[1].c19, 'trimestre = casilla 19 del 130 de la app');
 
+/* 5. Cobro sin factura (una beca): cuenta en el neto por fecha de cobro, no en el 130 */
+const beca = { id: 'beca', nombre: 'Beca', estado: 'activo', horas: [],
+  facturacion: { modo: 'desde_base', baseImponible: 5000, iva: 0, irpf: 0, facturaFecha: null, facturaNum: null,
+    cobros: [{ id: 'c', fecha: '2026-01-15', cantidad: 5000 }] } };
+load([beca, fac('p1', '2026-03-10', 1000, 1)], []);
+const s5 = B.financialSummary('trim', 2026, 0);
+assert.equal(s5.sinFactura, 5000, 'la beca sale aparte');
+assert.equal(s5.facturado, 1000, 'no se suma a lo facturado');
+assert.equal(s5.pago130, 50, '130 solo con la factura: 20 % de 1000 − 150');
+assert.equal(s5.neto, 5000 + 1000 - 150 - 50);
+assert.equal(B.financialSummary('mes', 2026, 0).neto, 5000, 'enero: solo la beca');
+
 console.log('neto-resumen: OK');

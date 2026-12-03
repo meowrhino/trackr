@@ -264,7 +264,7 @@ Object.assign(App, {
       : `${year}`;
 
     const sum = B.financialSummary(type, year, month);
-    if (!sum.facturado && !sum.gastosTotal) { el.innerHTML = ''; return; }
+    if (!sum.facturado && !sum.sinFactura && !sum.gastosTotal) { el.innerHTML = ''; return; }
 
     el.innerHTML =
       `<div class="info-fin">`

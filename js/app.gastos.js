@@ -45,7 +45,7 @@ Object.assign(App, {
 
   /** Filas del resumen (Dineros e Info): facturado, gastos, retenido, 130 y neto */
   _finRows(s) {
-    const maxBar = Math.max(s.facturado, s.gastosTotal, 1);
+    const maxBar = Math.max(s.facturado, s.sinFactura, s.gastosTotal, 1);
     const w = v => (Math.max(0, v) / maxBar * 100).toFixed(1);
     /* Resta en gris; negativo (un mes que rebaja el 130) sale como «+» */
     const grey = (label, v, tip) => `<div class="fin-row"${tip ? ` title="${esc(tip)}"` : ''}>`
@@ -62,6 +62,11 @@ Object.assign(App, {
       +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${w(s.facturado)}%">${this._buildBarSegments(s.incomeSegs, s.facturado)}</div></div></div>`
       +   `<span class="fin-value" style="color:${this._segsColor(s.incomeSegs)}">${fmtMoney(s.facturado)}</span>`
       + `</div>`
+      + (s.sinFactura > 0 ? `<div class="fin-row" title="${esc(t('din.noInvoiceTip'))}">`
+      +   `<span class="fin-label">${t('din.noInvoice')}</span>`
+      +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${w(s.sinFactura)}%">${this._buildBarSegments(s.sinFacturaSegs, s.sinFactura)}</div></div></div>`
+      +   `<span class="fin-value" style="color:${this._segsColor(s.sinFacturaSegs)}">+${fmtMoney(s.sinFactura)}</span>`
+      + `</div>` : '')
       + `<div class="fin-row" title="${esc(t('din.expensesNoVatTip'))}">`
       +   `<span class="fin-label">${t('din.expenses')}</span>`
       +   `<div class="fin-bar"><div class="pbar"><div class="pbar-fill pbar-stacked" style="width:${w(s.gastosTotal)}%">${this._buildBarSegments(s.gastoSegs, s.gastosTotal)}</div></div></div>`
@@ -131,6 +136,7 @@ Object.assign(App, {
     for (const p of D.ps()) {
       for (const h of p.horas) if (h.fecha && inPeriod(h.fecha, type, y, m)) return true;
       const f = p.facturacion;
+      if (f.facturaFecha && inPeriod(f.facturaFecha, type, y, m)) return true;   /* el resumen cuenta por fecha de factura */
       if ((f.cobros || []).some(c => c.fecha && inPeriod(c.fecha, type, y, m))) return true;
     }
     for (const g of D.gs()) {

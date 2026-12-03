@@ -8,6 +8,7 @@ Convención de hashes: `frontend@xxxxxxx` / `backend@xxxxxxx`.
 ## 2026-12-03 — Gastos: base e IVA a la vista; neto después de IRPF
 
 ### ✨ Nuevo
+- **Cobros sin factura en el resumen** (una beca o subvención que va solo a la renta): fila «Sin factura» por fecha de cobro, suma al neto y no entra en el 130. Antes, con el cambio a fecha de factura, desaparecían. Las flechas del resumen también saltan a meses que solo tienen una factura emitida. _frontend_
 - **Neto nuevo en el resumen de Dineros y de Info**, por mes, trimestre y año: base facturada − gastos (sin el IVA que recuperas en el 303) − IRPF retenido − pago 130. Es el dinero que te queda tras pagar 303 y 130. Ahora cuenta por **fecha de factura** (como el 130), no por fecha de cobro: «Cobrado» pasa a «Facturado». **El 130 acumula desde enero como el real** (mismas casillas que la tarjeta del 130, con el 5 % de difícil justificación y la minoración): el trimestre es la casilla 19 de ese trimestre, cada mes es lo que añade a su trimestre (puede rebajarlo) y el año es la suma; meses, trimestres y año cuadran entre sí. El €/h real de Info usa este neto. Test: `test/neto-resumen.mjs`. _frontend_
 - **Gastos desglosados en base + IVA.** En la lista de gastos de Dineros, cada gasto y cada entrada muestran «base + IVA» junto al total (solo si llevan IVA). _frontend_
 
